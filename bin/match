@@ -1,0 +1,24 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+use App\{Env, Matcher, Migrator};
+use Oushodh\Exception\OushodhException;
+
+require __DIR__ . '/../vendor/autoload.php';
+
+if ($argc !== 3) {
+    fwrite(STDERR, "Usage: bin/match <in.csv> <out.csv>\n");
+    exit(2);
+}
+
+Env::load(__DIR__ . '/../.env');
+
+try {
+    (new Migrator(new Matcher(Env::client())))->run($argv[1], $argv[2]);
+} catch (OushodhException|InvalidArgumentException $e) {
+    fwrite(STDERR, 'Stopped: ' . $e->getMessage() . ". Run it again to continue where it stopped.\n");
+    exit(1);
+}
+echo "Wrote {$argv[2]}\n";
