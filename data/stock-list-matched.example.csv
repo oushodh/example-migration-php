@@ -1,0 +1,21 @@
+sku,brand,strength,form,maker,price,oushodh_uuid,match_status,candidates
+1001,Napa,500 mg,Tab,Beximco,1.20,01a1ba6f-f4d6-7143-ac84-9376f520eef8,matched,
+1002,Napa,120mg/5ml,Syp,Beximco,35,01a1ba6f-f4d6-7143-ac84-937cd9f5c5c2,matched,
+1003,Napa,120 mg/5 ml,Susp,Beximco,35,01a1ba6f-fc33-7121-ac9c-a2b5ca7005e8,matched,
+1004,NAPA ONE,1000 mg,Tab,Beximco,2.25,01a1ba6f-f4d6-7143-ac84-937f2e794e3b,matched,
+1005,Napa Extra,500 mg+65 mg,Tab,Beximco,3,01a1ba6f-f4d6-7143-ac84-937e44632bde,matched,
+1006,Napa Extend,665 mg,Tab,Beximco,4.80,,none,
+1007,Seclo,20 mg,Cap,Square,7,01a1ba6f-f71d-74e9-9b5d-7078fe508a55,matched,
+1008,Ace,500 mg,Tablet,Square,1,01a1ba6f-f258-7524-8967-572db5b736fc,matched,
+1009,Fexo,120 mg,Tab,Square,9,01a1ba6f-f366-77dc-b45f-a3a78d05b424,matched,
+1010,Monas,10 mg,Tab,ACME,17.50,,none,
+1011,Maxpro,20 mg,Tab,Renata,7,01a1ba6f-f482-76e9-9ee6-8d884e8d77a5,matched,
+1012,Losectil,20 mg,Cap,Eskayef,5,01a1ba6f-f463-7338-8a44-44182c2c3b86,matched,
+1013,Sergel,20 mg,Cap,Healthcare,7,01a1ba6f-f734-777a-a055-c60d6030d390,matched,
+1014,Omidon,10 mg,Tab,Incepta,3,01a1ba6f-f54f-729a-b93f-f30d766ce57f,matched,
+1015,Rivotril,0.5 mg,Tab,Radiant,10,01a1ba6f-f6df-742e-9902-157541188bf0,matched,
+1016,Singlin,0.5 mg,Tab,Renata,6,,review,01a1ba6f-f748-717e-be3f-f4f9ad67a162 01a1ba6f-f748-717e-be3f-f4fa4da816a4
+1017,Sekl0,20 mg,Cap,Square,7,,none,
+1018,Paracetamol,500 mg,Tab,,1,,review,01a1c40b-3634-749c-891a-6f6e4a07dc81 01a1c40b-34ec-713d-bdbb-64dc1334caff 01a1c40b-3539-7433-b900-003b6bd4e640 01a1c40b-3545-759e-97a5-059eeb866290 01a1c40b-35c1-7113-a347-e81b017fd237 01a1c40b-35fb-7654-8f0b-38d7d6c370e0 01a1c40b-3764-73b2-9b65-08ce8d40a726 01a1c40b-358e-7627-bfe3-43db13169dc6 01a1c40b-35c0-734e-8fe5-196eb987f1ea 01a1c40b-33f4-7572-99b1-8ffd5c70b64d 01a1c40b-3423-750f-8185-efbf8afdd2cd 01a1c40b-3637-7627-b12d-1c9bc9e4c1b6 01a1c40b-34ee-76b3-baa2-c566ddbbe891
+1019,Shop bag,,,,5,,none,
+1020,Hand sanitizer,100 ml,,,120,,none,
