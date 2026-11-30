@@ -27,7 +27,8 @@ composer install
 cp .env.example .env     # then put your key after OUSHODH_API_KEY=
 ```
 
-Use a test key from the member portal (https://app.oushodh.dev) while you try it.
+Use a test key from the member portal (https://app.oushodh.dev) while you try it. A new account starts on the free
+tier: one test key and 1,000 requests a month, enough to try this example. Sign up at https://app.oushodh.dev/sign-up.
 
 | Variable | What it does |
 |---|---|
