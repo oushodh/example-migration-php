@@ -343,16 +343,16 @@
         },
         {
             "name": "oushodh/oushodh-php",
-            "version": "v0.5.0",
+            "version": "v0.5.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/oushodh/oushodh-php.git",
-                "reference": "6c135c8fb4ba45354389ee23a06559110ee72ce8"
+                "reference": "b37bc3654866d215c9a3b8c87caa93aa246bbd54"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/oushodh/oushodh-php/zipball/6c135c8fb4ba45354389ee23a06559110ee72ce8",
-                "reference": "6c135c8fb4ba45354389ee23a06559110ee72ce8",
+                "url": "https://api.github.com/repos/oushodh/oushodh-php/zipball/b37bc3654866d215c9a3b8c87caa93aa246bbd54",
+                "reference": "b37bc3654866d215c9a3b8c87caa93aa246bbd54",
                 "shasum": ""
             },
             "require": {
@@ -395,8 +395,8 @@
                 "issues": "https://github.com/oushodh/oushodh-php/issues",
                 "source": "https://github.com/oushodh/oushodh-php"
             },
-            "time": "2026-12-21T18:00:58+00:00",
-            "published-time": "2026-12-21T18:03:43+00:00"
+            "time": "2026-12-22T07:38:06+00:00",
+            "published-time": "2026-12-22T07:38:14+00:00"
         },
         {
             "name": "psr/http-client",
