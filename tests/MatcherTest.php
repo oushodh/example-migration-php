@@ -7,6 +7,7 @@ namespace App\Tests;
 use App\Matcher;
 use App\Migrator;
 use Oushodh\Client;
+use Oushodh\MedicineType;
 use Oushodh\Model\SearchResult;
 use PHPUnit\Framework\TestCase;
 
@@ -21,11 +22,11 @@ final class FakeClient extends Client
         parent::__construct('test-key');
     }
 
-    public function search(string $q, ?int $limit = null): SearchResult
+    public function search(string $q, ?int $limit = null, ?int $offset = null, ?string $form = null, ?int $manufacturer = null, MedicineType|string|null $type = null, ?bool $dgdaListed = null): SearchResult
     {
         $this->searches++;
 
-        return new SearchResult(['items' => $this->items, 'total' => count($this->items)]);
+        return new SearchResult(['items' => array_slice($this->items, (int) $offset, min($limit ?? 10, 10)), 'total' => count($this->items)]);
     }
 }
 
@@ -35,7 +36,7 @@ final class MatcherTest extends TestCase
     {
         return Fixtures::medicine([
             'uuid' => $uuid, 'brand' => $brand, 'product_name' => $brand,
-            'dosage_form' => $form, 'manufacturer' => $maker,
+            'dosage_form' => $form, 'manufacturer' => Fixtures::manufacturer($maker),
         ]);
     }
 
@@ -51,6 +52,17 @@ final class MatcherTest extends TestCase
     {
         $m = new Matcher(new FakeClient([self::med('a', 'Napa'), self::med('b', 'NAPA')]));
         $this->assertSame(['a', 'b'], $m->fits(self::ROW));
+    }
+
+    public function testAFitPastTheFirstTenRowsIsFoundAndPagingStopsAfterTheBrand(): void
+    {
+        $client = new FakeClient([
+            ...array_fill(0, 11, self::med('s', 'Napa', 'Syrup')),
+            self::med('late', 'Napa'),
+            ...array_fill(0, 30, self::med('x', 'Napa Extra')),
+        ]);
+        $this->assertSame(['late'], (new Matcher($client))->fits(self::ROW));
+        $this->assertSame(2, $client->searches);
     }
 
     public function testNoFitIsNone(): void

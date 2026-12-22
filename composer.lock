@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "f51a51da2b50c883768cc904574df70c",
+    "content-hash": "de9cfb1512e724f1a41e6ca4dd38c9ab",
     "packages": [
         {
             "name": "guzzlehttp/guzzle",
@@ -343,16 +343,16 @@
         },
         {
             "name": "oushodh/oushodh-php",
-            "version": "v0.1.0",
+            "version": "v0.5.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/oushodh/oushodh-php.git",
-                "reference": "8093ba03ada3ff629ff1710dab79e8422fa3bb48"
+                "reference": "b37bc3654866d215c9a3b8c87caa93aa246bbd54"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/oushodh/oushodh-php/zipball/8093ba03ada3ff629ff1710dab79e8422fa3bb48",
-                "reference": "8093ba03ada3ff629ff1710dab79e8422fa3bb48",
+                "url": "https://api.github.com/repos/oushodh/oushodh-php/zipball/b37bc3654866d215c9a3b8c87caa93aa246bbd54",
+                "reference": "b37bc3654866d215c9a3b8c87caa93aa246bbd54",
                 "shasum": ""
             },
             "require": {
@@ -395,8 +395,8 @@
                 "issues": "https://github.com/oushodh/oushodh-php/issues",
                 "source": "https://github.com/oushodh/oushodh-php"
             },
-            "time": "2026-11-12T11:37:42+00:00",
-            "published-time": "2026-11-12T12:42:33+00:00"
+            "time": "2026-12-22T07:38:06+00:00",
+            "published-time": "2026-12-22T07:38:14+00:00"
         },
         {
             "name": "psr/http-client",

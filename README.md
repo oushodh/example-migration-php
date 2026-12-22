@@ -10,13 +10,15 @@ It is an example, not production software. It is small on purpose.
 
 - The key stays on the server: it is read from `OUSHODH_API_KEY`, never written in code or files.
 - Store IDs, not API answers: the output holds the `uuid`, never a generic, price or maker from an answer.
-- No bulk collection: it runs one search per row, with limit 50. It never pages through the medicine list.
+- No bulk collection: it runs one search per row, 10 rows a page. Search lists the exact brand first, so it reads the
+  next page only while the last row still has that brand. It never pages through the medicine list.
 - Matching rule: it searches the row's brand and keeps answers whose brand, strength, dosage form and maker fit.
   Spaces and case are removed before comparing. Your short forms (Tab, Cap, Syp, Susp, Inj) are expanded. The maker
   is compared by "starts with". One fit is `matched`, several are `review`, none is `none`. It never takes the first
   result because it ranks first.
-- Errors: the SDK retries `429` and waits for `Retry-After` (`maxRetries` is 3 here). On any other API error the
-  command stops and says so. Run it again: rows already in the output file are copied, not searched again.
+- Errors: the SDK retries `429 rate_limited` and waits for `Retry-After` (`maxRetries` is 3 here). On any other API
+  error, a used-up daily or monthly limit included, the command stops and says so. Run it again: rows already
+  in the output file are copied, not searched again.
 
 ## Setup
 
@@ -28,7 +30,7 @@ cp .env.example .env     # then put your key after OUSHODH_API_KEY=
 ```
 
 Use a test key from the member portal (https://app.oushodh.dev) while you try it. A new account starts on the free
-tier: one test key and 1,000 requests a month, enough to try this example. Sign up at https://app.oushodh.dev/sign-up.
+tier: one test key and 300 requests a month, enough to try this example. Sign up at https://app.oushodh.dev/sign-up.
 
 | Variable | What it does |
 |---|---|
