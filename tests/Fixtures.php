@@ -17,8 +17,17 @@ final class Fixtures
             'prices' => ['currency' => 'BDT', 'unit' => null, 'sizes' => [], 'strip' => null, 'packs' => []],
             'description_en' => null, 'description_bn' => null,
             'dosage_form' => 'Tablet', 'strength' => '500 mg', 'generic_name' => 'Paracetamol',
-            'manufacturer' => 'Beximco Pharmaceuticals Ltd.', 'last_updated' => '2026-11-01T00:00:00Z',
+            'manufacturer' => self::manufacturer('Beximco Pharmaceuticals Ltd.'), 'last_updated' => '2026-11-01T00:00:00Z',
             'dgda_listed' => true, 'medicine_type' => 'allopathic',
+        ];
+    }
+
+    /** The manufacturer object, as the SDK's model reads it. */
+    public static function manufacturer(string $name): array
+    {
+        return [
+            'id' => 1, 'name' => $name, 'names' => [], 'dgda_listed' => true, 'about' => null,
+            'medicines' => 1, 'updated_at' => '2026-11-01T00:00:00Z',
         ];
     }
 }

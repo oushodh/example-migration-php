@@ -43,14 +43,23 @@ final class Matcher
     public function fits(array $row): array
     {
         $found = [];
-        foreach ($this->client->search($row['brand'], limit: 50)->items as $m) {
-            if (self::squash($m->brand) === self::squash($row['brand'])
-                && self::squash($m->strength) === self::squash($row['strength'])
-                && self::squash($m->dosageForm) === self::form($row['form'])
-                && str_starts_with(self::squash($m->manufacturer), self::squash($row['maker']))) {
-                $found[] = $m->uuid;
+        $brand = self::squash($row['brand']);
+        $offset = 0;
+        // The API lists the exact brand first, 10 rows a page: read on only while the last row still has it.
+        do {
+            $page = $this->client->search($row['brand'], limit: 10, offset: $offset);
+            $last = null;
+            foreach ($page->items as $m) {
+                $last = self::squash($m->brand);
+                if ($last === $brand
+                    && self::squash($m->strength) === self::squash($row['strength'])
+                    && self::squash($m->dosageForm) === self::form($row['form'])
+                    && str_starts_with(self::squash($m->manufacturer?->name), self::squash($row['maker']))) {
+                    $found[] = $m->uuid;
+                }
             }
-        }
+            $offset += count($page->items);
+        } while ($offset < $page->total && $last === $brand);
 
         return $found;
     }
