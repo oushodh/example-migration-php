@@ -27,8 +27,8 @@ You need PHP 8.2 or newer and Composer.
    bin/match data/stock-list.csv out.csv
    ```
 
-The sample has 20 rows and uses about 20 requests. A free account has 10 requests a minute, so the command waits in
-between and takes a few minutes. With no key it says what to do and stops.
+The sample has 20 rows and uses about 20 requests. A free account has 30 searches a minute, so the command waits
+when a longer list goes over that. With no key it says what to do and stops.
 
 ## What you get
 
@@ -114,7 +114,7 @@ into your shop's database. Keep the `uuid` next to your SKU, and read the detail
 
 ## Limits
 
-- [Limits and quota](https://oushodh.dev/docs/rate-limits): a free account has 300 requests a month and 10 a minute.
+- [Limits and quota](https://oushodh.dev/docs/rate-limits): a free account has 300 requests a month, 10 a minute, and 30 searches a minute.
   Each row is one request, or more for a brand with many forms. Count your rows before you start.
 - [What you may store](https://oushodh.dev/docs/what-you-may-store): IDs and your own records, not a copy of the answers.
 
