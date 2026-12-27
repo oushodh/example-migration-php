@@ -1,4 +1,4 @@
-sku,brand,strength,form,maker,price
+sku,brand,strength,form,manufacturer,price
 1001,Napa,500 mg,Tab,Beximco,1.20
 1002,Napa,120mg/5ml,Syp,Beximco,35
 1003,Napa,120 mg/5 ml,Susp,Beximco,35

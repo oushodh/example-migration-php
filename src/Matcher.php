@@ -37,7 +37,7 @@ final class Matcher
     /**
      * The uuids that fit. One is a match, several need a person, none is none.
      *
-     * @param array<string> $row brand, strength, form and maker columns
+     * @param array<string> $row brand, strength, form and manufacturer columns
      * @return list<string>
      */
     public function fits(array $row): array
@@ -57,7 +57,7 @@ final class Matcher
                 if ($last === $brand
                     && self::squash($m->strength) === self::squash($row['strength'])
                     && self::squash($m->dosageForm) === self::form($row['form'])
-                    && str_starts_with(self::squash($m->manufacturer?->name), self::squash($row['maker']))) {
+                    && str_starts_with(self::squash($m->manufacturer?->name), self::squash($row['manufacturer']))) {
                     $found[] = $m->uuid;
                 }
             }

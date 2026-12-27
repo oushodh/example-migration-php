@@ -1,4 +1,4 @@
-sku,brand,strength,form,maker,price,oushodh_uuid,match_status,candidates
+sku,brand,strength,form,manufacturer,price,oushodh_uuid,match_status,candidates
 1001,Napa,500 mg,Tab,Beximco,1.20,01a1ba6f-f4d6-7143-ac84-9376f520eef8,matched,
 1002,Napa,120mg/5ml,Syp,Beximco,35,01a1ba6f-f4d6-7143-ac84-937cd9f5c5c2,matched,
 1003,Napa,120 mg/5 ml,Susp,Beximco,35,01a1ba6f-fc33-7121-ac9c-a2b5ca7005e8,matched,

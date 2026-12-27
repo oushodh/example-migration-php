@@ -18,7 +18,7 @@ final class MatcherTest extends TestCase
         ]);
     }
 
-    private const ROW = ['sku' => '1', 'brand' => 'Napa', 'strength' => '500mg', 'form' => 'Tab', 'maker' => 'Beximco', 'price' => '1'];
+    private const ROW = ['sku' => '1', 'brand' => 'Napa', 'strength' => '500mg', 'form' => 'Tab', 'manufacturer' => 'Beximco', 'price' => '1'];
 
     public function testOneFitIsMatchedAndShortFormExpands(): void
     {

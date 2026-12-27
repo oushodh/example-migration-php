@@ -36,7 +36,7 @@ between and takes a few minutes. With no key it says what to do and stops.
 |---|---|
 | `bin/match <in.csv> <out.csv>` | Shows each row as it goes, writes `out.csv`, and ends with the number of rows for each status. |
 
-The input needs the columns `sku`, `brand`, `strength`, `form` and `maker` (the manufacturer). Other columns are copied.
+The input needs the columns `sku`, `brand`, `strength`, `form` and `manufacturer`. Other columns are copied.
 `out.csv` has the input columns and three more:
 
 | Column | What it holds |

@@ -13,7 +13,7 @@ use PHPUnit\Framework\TestCase;
 
 final class MigratorTest extends TestCase
 {
-    private const HEAD = 'sku,brand,strength,form,maker,price';
+    private const HEAD = 'sku,brand,strength,form,manufacturer,price';
     private const IN = self::HEAD . "\n1,Napa,500 mg,Tab,Beximco,1.20\n2,Nope,1 mg,Tab,X,2\n";
     private const OUT = self::HEAD . ",oushodh_uuid,match_status,candidates\r\n"
         . "1,Napa,500 mg,Tab,Beximco,1.20,u-1,matched,\r\n2,Nope,1 mg,Tab,X,2,,none,\r\n";
@@ -103,7 +103,7 @@ final class MigratorTest extends TestCase
     public static function badFiles(): array
     {
         return [
-            ["sku,brand\n1,Napa\n", 'no column: strength, form, maker'],
+            ["sku,brand\n1,Napa\n", 'no column: strength, form, manufacturer'],
             ['', 'no column: sku'],
             [self::HEAD . "\n1,Napa\n", 'row 1 has 2 cells, the first line has 6'],
         ];

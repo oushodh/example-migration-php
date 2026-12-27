@@ -9,7 +9,7 @@ use InvalidArgumentException;
 /** Reads a stock list and writes it again with the Oushodh uuid, a match status and any candidates. */
 final class Migrator
 {
-    private const NEEDED = ['sku', 'brand', 'strength', 'form', 'maker'];
+    private const NEEDED = ['sku', 'brand', 'strength', 'form', 'manufacturer'];
     private const ADDED = ['oushodh_uuid', 'match_status', 'candidates'];
 
     public function __construct(private Matcher $matcher)

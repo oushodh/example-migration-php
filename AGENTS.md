@@ -12,7 +12,6 @@ A PHP command that matches a stock list to medicine IDs on the Oushodh API, thro
 - Never guess: one fit is `matched`, several are `review`, nothing is `none`. Never take the first result because it is
   first.
 - Never write over a file that is not this command's own output, and never lose an answer when it stops.
-- The CSV column is `maker`. Text a person reads says "manufacturer".
 - Do not invent a field: https://oushodh.dev/docs/medicine lists them.
 
 ## Commands
