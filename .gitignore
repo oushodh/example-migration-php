@@ -6,3 +6,5 @@
 *.sqlite
 .phpunit.cache/
 .phpunit.result.cache
+/out.csv
+*.part

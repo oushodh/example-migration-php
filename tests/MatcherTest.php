@@ -5,33 +5,11 @@ declare(strict_types=1);
 namespace App\Tests;
 
 use App\Matcher;
-use App\Migrator;
-use Oushodh\Client;
-use Oushodh\MedicineType;
-use Oushodh\Model\SearchResult;
 use PHPUnit\Framework\TestCase;
-
-/** A client that answers from a list and never touches the network. */
-final class FakeClient extends Client
-{
-    public int $searches = 0;
-
-    /** @param list<array<string, mixed>> $items */
-    public function __construct(private array $items)
-    {
-        parent::__construct('test-key');
-    }
-
-    public function search(string $q, ?int $limit = null, ?int $offset = null, ?string $form = null, ?int $manufacturer = null, MedicineType|string|null $type = null, ?bool $dgdaListed = null): SearchResult
-    {
-        $this->searches++;
-
-        return new SearchResult(['items' => array_slice($this->items, (int) $offset, min($limit ?? 10, 10)), 'total' => count($this->items)]);
-    }
-}
 
 final class MatcherTest extends TestCase
 {
+    /** @return array<string, mixed> */
     private static function med(string $uuid, string $brand, string $form = 'Tablet', string $maker = 'Beximco Pharmaceuticals Ltd.'): array
     {
         return Fixtures::medicine([
@@ -40,7 +18,7 @@ final class MatcherTest extends TestCase
         ]);
     }
 
-    private const ROW = ['sku' => '1', 'brand' => 'Napa', 'strength' => '500mg', 'form' => 'Tab', 'maker' => 'Beximco', 'price' => '1'];
+    private const ROW = ['sku' => '1', 'brand' => 'Napa', 'strength' => '500mg', 'form' => 'Tab', 'manufacturer' => 'Beximco', 'price' => '1'];
 
     public function testOneFitIsMatchedAndShortFormExpands(): void
     {
@@ -71,23 +49,10 @@ final class MatcherTest extends TestCase
         $this->assertSame([], $m->fits(self::ROW));
     }
 
-    public function testRunWritesStatusesAndResumes(): void
+    public function testAnEmptyBrandIsNotSearched(): void
     {
-        $dir = sys_get_temp_dir() . '/oushodh-mig-' . uniqid();
-        mkdir($dir);
-        file_put_contents("$dir/in.csv", "sku,brand,strength,form,maker,price\n1,Napa,500 mg,Tab,Beximco,1.20\n2,Nope,1 mg,Tab,X,2\n");
-        $client = new FakeClient([self::med('a', 'Napa')]);
-        $migrator = new Migrator(new Matcher($client));
-
-        $migrator->run("$dir/in.csv", "$dir/out.csv");
-        $this->assertSame(
-            "sku,brand,strength,form,maker,price,oushodh_uuid,match_status,candidates\r\n"
-            . "1,Napa,500 mg,Tab,Beximco,1.20,a,matched,\r\n2,Nope,1 mg,Tab,X,2,,none,\r\n",
-            file_get_contents("$dir/out.csv"),
-        );
-        $this->assertSame(2, $client->searches);
-
-        $migrator->run("$dir/in.csv", "$dir/out.csv"); // second run: both rows already there
-        $this->assertSame(2, $client->searches);
+        $client = new FakeClient([]);
+        $this->assertSame([], (new Matcher($client))->fits(['brand' => ' '] + self::ROW));
+        $this->assertSame(0, $client->searches);
     }
 }

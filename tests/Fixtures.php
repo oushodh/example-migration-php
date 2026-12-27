@@ -6,7 +6,12 @@ namespace App\Tests;
 
 final class Fixtures
 {
-    /** One medicine shaped like an API answer (invented values, for tests only). */
+    /**
+     * One medicine shaped like an API answer (invented values, for tests only).
+     *
+     * @param array<string, mixed> $over
+     * @return array<string, mixed>
+     */
     public static function medicine(array $over = []): array
     {
         return $over + [
@@ -22,12 +27,13 @@ final class Fixtures
         ];
     }
 
-    /** The manufacturer object, as the SDK's model reads it. */
+    /**
+     * The manufacturer object, as a medicine carries it.
+     *
+     * @return array{id: int, name: string}
+     */
     public static function manufacturer(string $name): array
     {
-        return [
-            'id' => 1, 'name' => $name, 'names' => [], 'dgda_listed' => true, 'about' => null,
-            'medicines' => 1, 'updated_at' => '2026-11-01T00:00:00Z',
-        ];
+        return ['id' => 1, 'name' => $name];
     }
 }

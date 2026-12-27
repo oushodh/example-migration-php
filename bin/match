@@ -14,11 +14,25 @@ if ($argc !== 3) {
 }
 
 Env::load(__DIR__ . '/../.env');
-
-try {
-    (new Migrator(new Matcher(Env::client())))->run($argv[1], $argv[2]);
-} catch (OushodhException|InvalidArgumentException $e) {
-    fwrite(STDERR, 'Stopped: ' . $e->getMessage() . ". Run it again to continue where it stopped.\n");
+$client = Env::client();
+if (!$client) {
+    fwrite(STDERR, "Set OUSHODH_API_KEY in .env, then start again. Get a free key: https://app.oushodh.dev/keys\n");
     exit(1);
 }
+
+try {
+    $counts = (new Migrator(new Matcher($client)))->run($argv[1], $argv[2], function (int $number, int $all, array $row, string $status): void {
+        fwrite(STDERR, sprintf("%d/%d  %-7s  %s %s\n", $number, $all, $status, $row['sku'], $row['brand']));
+    });
+} catch (InvalidArgumentException $e) {
+    fwrite(STDERR, "Stopped: {$e->getMessage()}.\n");
+    exit(1);
+} catch (OushodhException $e) {
+    fwrite(STDERR, "Stopped: {$e->getMessage()}\nThe rows so far are in {$argv[2]}. Run the same command again to continue.\n");
+    exit(1);
+}
+
 echo "Wrote {$argv[2]}\n";
+echo "  matched  {$counts['matched']}\n";
+echo "  review   {$counts['review']}  several medicines fit: a person picks one from the candidates\n";
+echo "  none     {$counts['none']}  nothing fits: a person looks at the row\n";
