@@ -1,85 +1,129 @@
-# Oushodh example: move a stock list onto Oushodh IDs (PHP)
+# Oushodh example: match a stock list to medicine IDs (PHP)
 
-This example reads a shop's stock list (a CSV with your own SKUs) and matches each row to an Oushodh medicine. It
-writes the same rows back with the medicine `uuid`, a match status and, when a person must decide, the candidate
-uuids. You keep the `uuid` next to your own SKU. You do not keep the API's answers.
+A command that reads a shop's stock list (a CSV with your own SKUs) and writes it again with the medicine's `uuid` from
+the [Oushodh API](https://oushodh.dev/docs) beside each row.
 
-It is an example, not production software. It is small on purpose.
+## Start in 3 steps
 
-## Rules it shows
+You need PHP 8.2 or newer and Composer.
 
-- The key stays on the server: it is read from `OUSHODH_API_KEY`, never written in code or files.
-- Store IDs, not API answers: the output holds the `uuid`, never a generic, price or maker from an answer.
-- No bulk collection: it runs one search per row, 10 rows a page. Search lists the exact brand first, so it reads the
-  next page only while the last row still has that brand. It never pages through the medicine list.
-- Matching rule: it searches the row's brand and keeps answers whose brand, strength, dosage form and maker fit.
-  Spaces and case are removed before comparing. Your short forms (Tab, Cap, Syp, Susp, Inj) are expanded. The maker
-  is compared by "starts with". One fit is `matched`, several are `review`, none is `none`. It never takes the first
-  result because it ranks first.
-- Errors: the SDK retries `429 rate_limited` and waits for `Retry-After` (`maxRetries` is 3 here). On any other API
-  error, a used-up daily or monthly limit included, the command stops and says so. Run it again: rows already
-  in the output file are copied, not searched again.
+1. Clone it and set it up. This installs the packages and makes `.env`.
 
-## Setup
+   ```sh
+   git clone https://github.com/oushodh/example-migration-php.git
+   cd example-migration-php
+   composer setup
+   ```
 
-PHP 8.2 or newer and Composer.
+2. Get a free key at https://app.oushodh.dev/keys and put it in `.env`:
 
-```sh
-composer install
-cp .env.example .env     # then put your key after OUSHODH_API_KEY=
-```
+   ```
+   OUSHODH_API_KEY=your-key
+   ```
 
-Use a test key from the member portal (https://app.oushodh.dev) while you try it. A new account starts on the free
-tier: one test key and 300 requests a month, enough to try this example. Sign up at https://app.oushodh.dev/sign-up.
+3. Match the sample list:
 
-| Variable | What it does |
+   ```sh
+   bin/match data/stock-list.csv out.csv
+   ```
+
+The sample has 20 rows and uses about 20 requests. A free account has 10 requests a minute, so the command waits in
+between and takes a few minutes. With no key it says what to do and stops.
+
+## What you get
+
+| Command | What it does |
 |---|---|
-| `OUSHODH_API_KEY` | Your API key. Required. Keep it on the server. |
-| `OUSHODH_BASE_URL` | Optional. Default `https://api.oushodh.dev`. |
+| `bin/match <in.csv> <out.csv>` | Shows each row as it goes, writes `out.csv`, and ends with the number of rows for each status. |
 
-## Run
+The input needs the columns `sku`, `brand`, `strength`, `form` and `maker` (the manufacturer). Other columns are copied.
+`out.csv` has the input columns and three more:
 
-```sh
-bin/match data/stock-list.csv out.csv
-```
+| Column | What it holds |
+|---|---|
+| `oushodh_uuid` | The medicine's ID, for a `matched` row. |
+| `match_status` | `matched`: one medicine fits. `review`: several fit. `none`: nothing fits. |
+| `candidates` | For a `review` row, the IDs that fit, with a space between them. |
 
-`out.csv` has the input columns plus `oushodh_uuid`, `match_status` (`matched`, `review`, `none`) and `candidates`
-(space-separated uuids, `review` rows only).
+A `none` or `review` row is for a person to look at. The command never guesses.
 
-Tests run with no network and no key:
-
-```sh
-composer test
-```
-
-## The sample list
-
-`data/stock-list.csv` has 20 rows. `data/stock-list-matched.example.csv` is the result as of 30 November 2026.
-Results change as the data changes, so a run later may differ.
+`data/stock-list-matched.example.csv` is the result for the sample as of 30 Nov, 2026. A later run may differ, because
+the data changes.
 
 | Row | What happens |
 |---|---|
 | 1001 to 1005, 1007 to 1009, 1011 to 1015 | One medicine fits: `matched`. Short forms such as Tab and Cap are expanded. |
 | 1006 Napa Extend | The form is "Tablet (Extended Release)", so Tab does not fit: `none`. |
-| 1010 Monas | The maker is "The ACME Laboratories Ltd.", so "ACME" does not start it: `none`. |
+| 1010 Monas | The manufacturer is "The ACME Laboratories Ltd.", so "ACME" does not start it: `none`. |
 | 1016 Singlin | Two medicines fit: `review`, with both uuids. |
 | 1017 Sekl0 | Misspelled, so no brand matches: `none`. |
-| 1018 Paracetamol | A generic name with no maker: many fit, so `review`. |
+| 1018 Paracetamol | A generic name with no manufacturer: many fit, so `review`. |
 | 1019, 1020 | Not medicines: `none`. |
 
 A `none` or `review` row is for a person to look at. The example never guesses.
 
-## Files
+## How it works
 
-- `bin/match`: the command.
-- `src/Matcher.php`: the matching rule.
-- `src/Migrator.php`: reads and writes the CSV, resumes by `sku`.
-- `src/Env.php`: reads `.env` and makes the client.
+- **The SDK.** The command calls the API with [`oushodh/oushodh-php`](https://oushodh.dev/docs/sdks). `src/Env.php`
+  makes the client, and `src/Matcher.php` uses it.
+- **The key** is read from `OUSHODH_API_KEY`. It is never written in code or in the output.
+- **IDs, not answers.** The output holds your own columns and the `uuid`. No generic name, price or manufacturer from an
+  answer is saved.
+- **The matching rule.** It searches the row's brand and keeps the medicines whose brand, strength, dosage form and
+  manufacturer all fit. Spaces and case do not count. Short forms (Tab, Cap, Syp, Susp, Inj) are written out first. The
+  manufacturer's name must start with yours. It never takes the first result because it is first.
+- **It does not read the whole list.** It runs one search for each row, 10 results a page. The exact brand comes first,
+  so it reads the next page only while the last result still has that brand.
+- **Errors.** The SDK tries a `5xx`, a network error and `rate_limited` up to two more times, and never repeats
+  `quota_exceeded` or a daily limit. When an error stays, the command stops and says so, with the status, the code and
+  the `X-Request-Id`, never the key.
+- **Full waits.** The SDK waits as long as `Retry-After` says. Nobody waits for a page here, so that is right for this
+  command. In a web page, cut long waits short.
+- **Run it again to continue.** Each answer is in `out.csv` at once. A second run searches only for rows that are new or
+  that you changed. To search all rows again, give another output name.
+- It checks the columns first, and never writes over a file that is not its own output.
+
+## Where to change things
+
+| I want to… | File |
+|---|---|
+| change the matching rule or add a short form | `src/Matcher.php` |
+| use other column names | `src/Matcher.php`, `src/Migrator.php` |
+| change what the output holds | `src/Migrator.php` |
+| change what the command shows | `bin/match` |
+| change the timeout or the retries | `src/Env.php` |
+
+## Tests
+
+```sh
+composer test      # no key and no network
+composer types     # type check, with PHPStan
+```
+
+## Put it online
+
+There is nothing to put online: run it on your own computer, look at the `review` and `none` rows, then import `out.csv`
+into your shop's database. Keep the `uuid` next to your SKU, and read the details live where you show them. The
+[online pharmacy](https://github.com/oushodh/example-e-pharmacy-php) and the
+[till](https://github.com/oushodh/example-pharmacy-pos-php) show how.
+
+| Variable | What it is |
+|---|---|
+| `OUSHODH_API_KEY` | Your key. |
+| `OUSHODH_BASE_URL` | Optional. Default `https://api.oushodh.dev`. |
+
+## Limits
+
+- [Limits and quota](https://oushodh.dev/docs/rate-limits): a free account has 300 requests a month and 10 a minute.
+  Each row is one request, or more for a brand with many forms. Count your rows before you start.
+- [What you may store](https://oushodh.dev/docs/what-you-may-store): IDs and your own records, not a copy of the answers.
 
 ## Links
 
-- Integration guide: https://oushodh.dev/docs/integration
 - This example's page: https://oushodh.dev/docs/integration/migrate
+- SDKs: https://oushodh.dev/docs/sdks
 - Terms of use: https://oushodh.dev/terms-of-use
+
+Not medical advice: the data describes medicines.
 
 Licence: MIT.

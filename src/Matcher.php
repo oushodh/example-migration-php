@@ -8,7 +8,7 @@ use Oushodh\Client;
 
 /**
  * Finds the medicines that fit one row of a stock list.
- * A medicine fits when brand, strength, dosage form and maker all fit.
+ * A medicine fits when brand, strength, dosage form and manufacturer all fit.
  */
 final class Matcher
 {
@@ -24,7 +24,7 @@ final class Matcher
     /** Spaces and case removed. */
     public static function squash(?string $s): string
     {
-        return strtolower(preg_replace('/\s+/u', '', $s ?? ''));
+        return strtolower((string) preg_replace('/\s+/u', '', $s ?? ''));
     }
 
     private static function form(?string $s): string
@@ -37,13 +37,16 @@ final class Matcher
     /**
      * The uuids that fit. One is a match, several need a person, none is none.
      *
-     * @param array<string, string> $row brand, strength, form and maker columns
+     * @param array<string> $row brand, strength, form and maker columns
      * @return list<string>
      */
     public function fits(array $row): array
     {
         $found = [];
         $brand = self::squash($row['brand']);
+        if (strlen($brand) < 2) { // too short to search for
+            return [];
+        }
         $offset = 0;
         // The API lists the exact brand first, 10 rows a page: read on only while the last row still has it.
         do {

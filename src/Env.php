@@ -4,7 +4,11 @@ declare(strict_types=1);
 
 namespace App;
 
+use GuzzleHttp\Client as GuzzleClient;
+use GuzzleHttp\HandlerStack;
+use GuzzleHttp\Middleware;
 use Oushodh\Client;
+use Psr\Http\Message\ResponseInterface;
 
 final class Env
 {
@@ -25,15 +29,32 @@ final class Env
         }
     }
 
-    /** The key comes from OUSHODH_API_KEY only. OUSHODH_BASE_URL is optional. */
-    public static function client(): Client
+    /** The key comes from OUSHODH_API_KEY only. Nobody waits for a page here, so the SDK may wait as long as Retry-After says. */
+    public static function client(): ?Client
     {
-        $base = getenv('OUSHODH_BASE_URL');
+        $key = getenv('OUSHODH_API_KEY');
+        if (!$key) {
+            return null;
+        }
+        $stack = HandlerStack::create();
+        $stack->push(Middleware::mapResponse(self::log(...)));
 
-        return new Client(
-            baseUrl: $base !== false && $base !== '' ? $base : Client::DEFAULT_BASE_URL,
-            timeout: 10.0,
-            maxRetries: 3,
-        );
+        return new Client($key, getenv('OUSHODH_BASE_URL') ?: Client::DEFAULT_BASE_URL, timeout: 8.0, maxRetries: 2, http: new GuzzleClient(['handler' => $stack]));
+    }
+
+    /** The SDK's errors do not carry X-Request-Id, which support asks for. */
+    private static function log(ResponseInterface $response): ResponseInterface
+    {
+        if ($response->getStatusCode() >= 400) {
+            fprintf(
+                STDERR,
+                "Oushodh: status %d, code %s, request %s\n",
+                $response->getStatusCode(),
+                json_decode((string) $response->getBody(), true)['error']['code'] ?? 'none',
+                $response->getHeaderLine('X-Request-Id') ?: 'none',
+            );
+        }
+
+        return $response;
     }
 }
